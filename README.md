@@ -9,7 +9,8 @@
 | 模型 | 上下文 | 输出 | 视觉 | 推理档 |
 | --- | --- | --- | --- | --- |
 | `zcode/GLM-5.3-Flash` | 1M | 128k | ✅ | low / high / max（默认 max） |
-| `zcode/GLM-5.3` | 1M | 128k | ❌ | low / high / max（默认 max） |
+
+> Start Plan 官方白名单只有 GLM-5.3-Flash。GLM-5.3 虽在协议模型表里，但 Start Plan 下发即零内容（会把账号误标限流），插件刻意不暴露；选中它会直接 400 拒绝。
 
 免费额度按 **UTC+8 自然日**结算，用量在 magpie 面板的 usage 窗口可见（含未生效权益，不显示成 0/0）。
 

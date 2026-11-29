@@ -16,6 +16,8 @@ import {
   mapUpstreamError,
   resolveModelId,
   zcodeSessionIdFor,
+  ZCODE_FALLBACK_MODELS,
+  ZCODE_STARTPLAN_MODELS,
 } from "./src/upstream.js";
 import { createWire } from "./src/wire.js";
 import { usageWindows } from "./src/usage.js";
@@ -178,11 +180,11 @@ test("collectSystemText：多 system 合并", () => {
 
 test("buildUpstreamBody：官方指纹字段齐全", () => {
   const body = buildUpstreamBody({
-    body: { model: "GLM-5.3", messages: [{ role: "user", content: "hi" }], max_tokens: 4096 },
-    modelId: "GLM-5.3",
+    body: { model: "GLM-5.3-Flash", messages: [{ role: "user", content: "hi" }], max_tokens: 4096 },
+    modelId: "GLM-5.3-Flash",
     deviceMeta: { deviceId: "mid", sessionId: "sess" },
   });
-  assert.equal(body.model, "GLM-5.3");
+  assert.equal(body.model, "GLM-5.3-Flash");
   assert.equal(body.max_tokens, 4096);
   assert.equal(body.stream, true);
   assert.deepEqual(body.thinking, { type: "enabled" });
@@ -250,9 +252,12 @@ test("mapUpstreamError 错误码表", () => {
   assert.equal(mapUpstreamError({ status: 404 }).status, 502);
 });
 
-test("resolveModelId：剥前缀 / 大小写 / 未知拒绝", () => {
+test("resolveModelId：剥前缀 / 大小写 / 未知拒绝 / Start Plan 白名单", () => {
   assert.equal(resolveModelId("zcode/glm-5.3-flash").id, "GLM-5.3-Flash");
-  assert.equal(resolveModelId("GLM-5.3").id, "GLM-5.3");
+  // 默认目录 = Start Plan 白名单（仅 GLM-5.3-Flash），GLM-5.3 下发即零内容灭号 → 拒绝。
+  assert.equal(resolveModelId("GLM-5.3").ok, false);
+  assert.equal(resolveModelId("GLM-5.3", ZCODE_FALLBACK_MODELS).id, "GLM-5.3");
+  assert.equal(ZCODE_STARTPLAN_MODELS.map((m) => m.id).join(","), "GLM-5.3-Flash");
   assert.equal(resolveModelId("gpt-4o").ok, false);
   assert.equal(resolveModelId("").ok, false);
 });
@@ -283,7 +288,6 @@ function makeWire(upstreamImpl) {
     appVersion: "4.0.0",
     modelCatalog: [
       { id: "GLM-5.3-Flash", name: "GLM-5.3-Flash", contextWindow: 1000000, maxTokens: 128000, supportsImage: true },
-      { id: "GLM-5.3", name: "GLM-5.3", contextWindow: 1000000, maxTokens: 128000, supportsImage: false },
     ],
     logger: () => {},
   });
@@ -336,7 +340,7 @@ test("wire：流式 happy path（chunk 形态 + [DONE]）", async () => {
     ]),
   );
   try {
-    const res = await call(handle, { model: "GLM-5.3", messages: [{ role: "user", content: "hi" }] });
+    const res = await call(handle, { model: "GLM-5.3-Flash", messages: [{ role: "user", content: "hi" }] });
     assert.equal(res.status, 200);
     const text = await res.text();
     const lines = text.split("\n").filter((line) => line.startsWith("data:"));
@@ -363,7 +367,7 @@ test("wire：流式 tool_calls 翻译", async () => {
     ]),
   );
   try {
-    const res = await call(handle, { model: "GLM-5.3", messages: [{ role: "user", content: "hi" }] });
+    const res = await call(handle, { model: "GLM-5.3-Flash", messages: [{ role: "user", content: "hi" }] });
     const text = await res.text();
     const chunks = text.split("\n").filter((line) => line.startsWith("data:") && !line.includes("[DONE]")).map((line) => JSON.parse(line.slice(5)));
     const start = chunks.find((c) => c.choices?.[0]?.delta?.tool_calls?.[0]?.id === "toolu_1");
@@ -386,7 +390,7 @@ test("wire：零内容 200 → 503 busy（换号语义）", async () => {
     ]),
   );
   try {
-    const res = await call(handle, { model: "GLM-5.3", messages: [{ role: "user", content: "hi" }] });
+    const res = await call(handle, { model: "GLM-5.3-Flash", messages: [{ role: "user", content: "hi" }] });
     assert.equal(res.status, 503);
     const json = await res.json();
     assert.match(json.error.message, /零内容/);
@@ -400,7 +404,7 @@ test("wire：200 包业务错误 JSON（code 1005）→ 429（无 content-type�
     async () => new Response(JSON.stringify({ code: 1005, msg: "quota exhausted" }), { status: 200 }),
   );
   try {
-    const res = await call(handle, { model: "GLM-5.3", messages: [{ role: "user", content: "hi" }] });
+    const res = await call(handle, { model: "GLM-5.3-Flash", messages: [{ role: "user", content: "hi" }] });
     assert.equal(res.status, 429);
     const json = await res.json();
     assert.match(json.error.message, /额度已用尽/);
@@ -418,7 +422,7 @@ test("wire：200 包业务错误 JSON（application/json 头）→ 429", async (
       }),
   );
   try {
-    const res = await call(handle, { model: "GLM-5.3", stream: false, messages: [{ role: "user", content: "hi" }] });
+    const res = await call(handle, { model: "GLM-5.3-Flash", stream: false, messages: [{ role: "user", content: "hi" }] });
     assert.equal(res.status, 429);
   } finally {
     restore();
@@ -430,7 +434,7 @@ test("wire：上游 401 → 401（标记账号）", async () => {
     async () => new Response(JSON.stringify({ code: 1002, msg: "invalid token" }), { status: 401 }),
   );
   try {
-    const res = await call(handle, { model: "GLM-5.3", messages: [{ role: "user", content: "hi" }] });
+    const res = await call(handle, { model: "GLM-5.3-Flash", messages: [{ role: "user", content: "hi" }] });
     assert.equal(res.status, 401);
   } finally {
     restore();

@@ -4,7 +4,7 @@
   "type": "module",
   "main": "index.js",
   "private": true,
-  "description": "ZCode Start Plan (zcode.z.ai) provider plugin for magpie — GLM-5.3 / GLM-5.3-Flash free quota, multi-account rotation by the magpie gateway",
+  "description": "ZCode Start Plan (zcode.z.ai) provider plugin for magpie — GLM-5.3-Flash (Start Plan whitelist) free quota, multi-account rotation by the magpie gateway",
   "bin": {
     "zcode-login": "./bin/login.mjs"
   },

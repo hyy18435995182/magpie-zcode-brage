@@ -1,5 +1,5 @@
-// magpie-zcode-brage — 把 ZCode Start Plan（zcode.z.ai，GLM-5.3 /
-// GLM-5.3-Flash 免费额度）接入 magpie 网关的 OpenCode provider 插件。
+// magpie-zcode-brage — 把 ZCode Start Plan（zcode.z.ai，GLM-5.3-Flash
+// 免费额度；Start Plan 白名单仅此一档）接入 magpie 网关的 OpenCode provider 插件。
 //
 // 导出 async (input, options) => ({ config, auth })。
 // provider id: zcode；每条 sign-in = 一个账号凭据（裸 zcode_jwt 或 JSON 凭据）。
@@ -11,7 +11,7 @@ import { createWire } from "./src/wire.js";
 import { modelConfig } from "./src/models.js";
 import { fetchUsage, usageWindows } from "./src/usage.js";
 import { extractCredentials, parseCredential } from "./src/credential.js";
-import { ZCODE_FALLBACK_MODELS } from "./src/upstream.js";
+import { ZCODE_STARTPLAN_MODELS } from "./src/upstream.js";
 
 const PROVIDER_ID = "zcode";
 // 占位 URL：请求不会真的发出去，loader.fetch 会整体接管。
@@ -46,7 +46,7 @@ export default async function plugin(input, options = {}) {
         jwt: cred.jwt,
         deviceMid: cred.deviceMid,
         appVersion: cred.appVersion,
-        modelCatalog: ZCODE_FALLBACK_MODELS,
+        modelCatalog: ZCODE_STARTPLAN_MODELS,
         logger,
       });
       wires.set(cacheKey, handle);
