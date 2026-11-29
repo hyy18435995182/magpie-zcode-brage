@@ -97,13 +97,13 @@ export function parseCredential(rawKey) {
 export function extractCredentials(text) {
   const raw = String(text ?? '').trim()
   if (raw.length === 0) return [{ ok: false, error: '文本为空' }]
-  /** 整段是一个 pretty JSON 凭据时直接收。 */
+  /** 整段看起来是 pretty JSON 时先试整段解析；失败（如多行每行一条独立 JSON）回退按行拆分。 */
   if (raw.startsWith('{') && raw.includes('\n')) {
     try {
       const cred = parseCredential(raw)
       return [{ ok: true, key: compactKey(cred), accountId: cred.userId }]
-    } catch (error) {
-      return [{ ok: false, error: String(error?.message ?? error) }]
+    } catch {
+      /** 回退：整段不是单个 pretty JSON —— 继续按行拆（每行可能是一条紧凑 JSON 凭据）。 */
     }
   }
   const out = []
