@@ -1,0 +1,14 @@
+{
+  "name": "magpie-zcode-brage",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "index.js",
+  "private": true,
+  "description": "ZCode Start Plan (zcode.z.ai) provider plugin for magpie — GLM-5.3 / GLM-5.3-Flash free quota, multi-account rotation by the magpie gateway",
+  "bin": {
+    "zcode-login": "./bin/login.mjs"
+  },
+  "scripts": {
+    "test": "node test-lean.js"
+  }
+}
