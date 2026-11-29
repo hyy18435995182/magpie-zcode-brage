@@ -79,8 +79,10 @@ export default async function plugin(input, options = {}) {
     // 批量导入：一行一个裸 JWT，或整段 JSON 凭据（兼容 dsh-zcode-brage 导出）。
     // api 型成功结果须带 key（host keptAs 只留 refresh 或 key）。
     import: (texts) => {
+      // 宿主传字符串数组；防御裸字符串（for-of 会逐字符迭代出垃圾失败项）。
+      const list = typeof texts === "string" ? [texts] : (texts ?? []);
       const out = [];
-      for (const text of texts ?? []) {
+      for (const text of list) {
         for (const item of extractCredentials(text)) {
           if (item.ok) out.push({ type: "success", key: item.key, accountId: item.accountId });
           else out.push({ type: "failed", error: item.error, ...(item.accountId ? { accountId: item.accountId } : {}) });
@@ -91,12 +93,18 @@ export default async function plugin(input, options = {}) {
     importFrom: "选择包含 ZCode 凭据的文本文件（一行一个 JWT，或整段 JSON 凭据）",
     importFroms: { zh: "选择包含 ZCode 凭据的文本文件（一行一个 JWT，或整段 JSON 凭据）" },
     loader: async (getAuth) => {
-      const a = await getAuth();
-      const key = a?.type === "api" ? a.key : (a?.key ?? a?.access ?? "");
-      if (!String(key ?? "").trim()) throw new Error(INVALID_KEY_MESSAGE);
+      // 任何解析失败（key 为空 / 不是合法凭据 / getAuth 抛错）都回恒 401 stub：
+      // magpie 网关按 401 标记账号并换号，而不是让请求链路直接崩。
+      let key = "";
+      try {
+        const a = await getAuth();
+        key = a?.type === "api" ? a.key : (a?.key ?? a?.access ?? "");
+      } catch {
+        return { apiKey: "", baseURL: API_BASE, fetch: invalidKeyHandle };
+      }
       let cred;
       try {
-        cred = parseCredential(key);
+        cred = parseCredential(String(key ?? "").trim());
       } catch {
         return { apiKey: key, baseURL: API_BASE, fetch: invalidKeyHandle };
       }
