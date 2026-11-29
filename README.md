@@ -14,26 +14,39 @@
 
 免费额度按 **UTC+8 自然日**结算，用量在 magpie 面板的 usage 窗口可见（含未生效权益，不显示成 0/0）。
 
-## 安装
+## 安装（手动注册，每台机器一次）
+
+> 不发 npm，直接用本地目录注册。换电脑 = clone 仓库 + 重复下面三步。
+
+**1. 拿到插件目录**
 
 ```bash
-# magpie 配置目录 C:\Users\Administrator\.config\magpie\plugins.json 里追加：
-{ "plugins": [{ "spec": "D:\\magpie_plugins\\magpie-zcode-brage" }] }
-# 或
+git clone https://github.com/hyy18435995182/magpie-zcode-brage.git D:\magpie_plugins\magpie-zcode-brage
+```
+
+（或任意目录，下面命令里的路径跟着换。）
+
+**2. 注册进 magpie**
+
+```bash
 magpie plugin add D:\magpie_plugins\magpie-zcode-brage
 ```
 
-重启 magpie 生效。
+也可以在 magpie 界面里：**设置 → 插件 → 添加**，选本地目录。
+（直接手改 `~/.config/magpie/plugins.json` 无效——不会触发插件扫描，必须走 CLI 或界面。）
+
+**3. 添加供应商**
+
+magpie 界面：**添加供应商 → 从插件**，选 **zcode**。模型列表只会有 `GLM-5.3-Flash`。
 
 ## 添加凭据
 
-### 方式一：设备码登录（推荐）
+### 方式一：设备码登录（没有凭据时）
 
 ```bash
-# 国内渠道（bigmodel，默认）
-npx . bin/login.mjs
-# 国际渠道
-npx . bin/login.mjs --zai
+cd D:\magpie_plugins\magpie-zcode-brage
+node bin/login.mjs          # 国内渠道（bigmodel，默认）
+node bin/login.mjs --zai    # 国际渠道
 ```
 
 会打印授权 URL，浏览器打开并确认后，终端输出一段凭据 JSON：
@@ -49,12 +62,13 @@ npx . bin/login.mjs --zai
 }
 ```
 
-### 方式二：直接粘贴
+### 方式二：直接粘贴（已有凭据）
 
-magpie 里选择 **ZCode 凭据（裸 JWT 或 JSON）** 导入方式，粘贴：
+在 magpie 的 zcode 供应商登录入口（或 `magpie plugin login zcode`），选择 **ZCode 凭据（裸 JWT 或 JSON）** 导入方式，粘贴：
 
 - 一行一个裸 JWT，或
-- 上面 login.mjs 输出的 JSON（多账号整段粘贴，自动逐行识别）。
+- 上面 login.mjs 输出的 JSON（多账号整段粘贴，自动逐行识别），或
+- dsh-zcode-brage 导出的账号 JSON（字段兼容，直接粘）。
 
 裸 JWT 也能用：`device_mid` 会从 JWT 确定性派生（同 JWT 永远同一个 device，避免同账号多 device 指纹）。
 
