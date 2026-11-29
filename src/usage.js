@@ -102,7 +102,14 @@ export async function fetchUsage(cred, fetchImpl = globalThis.fetch) {
   }
 }
 
-/** balance 结果 → magpie usage windows（{name, amount, limit, unit, aside?}）。 */
+/**
+ * balance 结果 → magpie usage windows。
+ *
+ * ⚠ magpie 的 quotaOfPlugin 映射（plugin_usage.go）：只给 {amount, limit} 不给
+ * used 时，amount>0 会算份额，**amount=0 会被当成「没给已用份额」打成纯文本行**
+ * ——整个账号只有文本行时卡片显示「暂无额度数据」。所以必须给 `used`（0~100
+ * 的百分比），新账号 used=0 也是合法份额。
+ */
 export function usageWindows(usageResult) {
   const windows = [];
   for (const bucket of Array.isArray(usageResult?.buckets) ? usageResult.buckets : []) {
@@ -112,6 +119,7 @@ export function usageWindows(usageResult) {
     if (!(total > 0)) continue;
     windows.push({
       name: bucket.showName || "AI Token",
+      used: total > 0 ? (used / total) * 100 : 0,
       amount: used,
       limit: total,
       unit: bucket.unitType === "token" || !bucket.unitType ? "tokens" : bucket.unitType,
@@ -120,6 +128,7 @@ export function usageWindows(usageResult) {
   for (const item of Array.isArray(usageResult?.pending) ? usageResult.pending : []) {
     windows.push({
       name: `${item.showName || "AI Token"}（未生效）`,
+      used: 0,
       amount: 0,
       limit: item.grantUnits,
       unit: item.unitType === "token" || !item.unitType ? "tokens" : item.unitType,
