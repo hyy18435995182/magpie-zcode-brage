@@ -345,11 +345,21 @@ export function buildUpstreamBody(input) {
     input.now ?? new Date(),
   )
 
+  /**
+   * 调用方 system 不能追加为第四 system 块——2026-11-29 消融实测：官方三段之外
+   * 多任何 system 块即 3012（DSH 的 options.system 恒空所以从未暴露）。官方承载
+   * 上下文的方式是首轮 user 的 <system-reminder>：调用方 system 文本并进首轮
+   * user（日期块之后），保持官方三段结构不动。
+   */
+  if (callerText.length > 0 && messages.length > 0 && messages[0].role === "user") {
+    messages[0].content.splice(1, 0, { type: "text", text: callerText })
+  }
+
   const upstream = {
     model,
     max_tokens: input.maxTokens !== undefined ? clampMaxTokens(input.maxTokens) : clampMaxTokens(body.max_tokens ?? body.max_completion_tokens),
     stream: true,
-    system: buildZcodeSystemBlocks(callerText.length > 0 ? callerText : undefined),
+    system: buildZcodeSystemBlocks(undefined),
     messages,
     /**
      * 1.0.7 特征对齐（官方 4.0.0 main_turn 实拍）：以下字段官方每次都带，
