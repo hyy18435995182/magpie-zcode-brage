@@ -119,7 +119,7 @@ export default async function plugin(input, options = {}) {
       const r = await fetchUsage(cred);
       if (!r.ok) {
         return {
-          plan: "ZCode Start Plan",
+          plan: "magpie-zcode-brage",
           user: cred.label,
           windows: [],
           error: String(r.error ?? "用量查询失败"),
@@ -128,7 +128,7 @@ export default async function plugin(input, options = {}) {
       }
       const { windows, until } = usageWindows(r);
       return {
-        plan: "ZCode Start Plan",
+        plan: "magpie-zcode-brage",
         user: cred.label,
         windows,
         ...(until ? { until } : {}),

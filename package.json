@@ -5,6 +5,13 @@
   "main": "index.js",
   "private": true,
   "description": "ZCode Start Plan (zcode.z.ai) provider plugin for magpie — GLM-5.3-Flash (Start Plan whitelist) free quota, multi-account rotation by the magpie gateway",
+  "magpie": {
+    "name": "magpie-zcode-brage",
+    "summary": {
+      "en": "ZCode Start Plan (zcode.z.ai) free quota — GLM-5.3-Flash, multi-account by the magpie gateway",
+      "zh": "把 ZCode Start Plan（zcode.z.ai，GLM-5.3-Flash 免费额度）接进 magpie 网关，多账号轮换"
+    }
+  },
   "bin": {
     "zcode-login": "./bin/login.mjs"
   },

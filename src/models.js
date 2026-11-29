@@ -20,7 +20,7 @@ export function modelConfig(apiBase) {
     };
   }
   return {
-    name: "ZCode Start Plan",
+    name: "magpie-zcode-brage",
     npm: "@ai-sdk/openai-compatible",
     api: apiBase,
     models,
