@@ -8,9 +8,10 @@
 
 | 模型 | 上下文 | 输出 | 视觉 | 推理档 |
 | --- | --- | --- | --- | --- |
+| `zcode/GLM-5.4` | 1M | 128k | ✅ | low / high / max（默认 max） |
 | `zcode/GLM-5.3-Flash` | 1M | 128k | ✅ | low / high / max（默认 max） |
 
-> Start Plan 官方白名单只有 GLM-5.3-Flash。GLM-5.3 虽在协议模型表里，但 Start Plan 下发即零内容（会把账号误标限流），插件刻意不暴露；选中它会直接 400 拒绝。
+> 2026-12-04 起 Start Plan（周末 Build `zcode-v3-start-plan-1204`）entitlement 为 GLM-5.4（1 亿 token/自然日），GLM-5.4 与 GLM-5.3-Flash 同属本 plan 免费白名单。GLM-5.3 虽在协议模型表里，但新 plan 不再含它（下发即零内容软惩罚 → 插件刻意不暴露，选中直接 400 拒绝）。
 
 免费额度按 **UTC+8 自然日**结算，用量在 magpie 面板的 usage 窗口可见（含未生效权益，不显示成 0/0）。
 
@@ -37,7 +38,7 @@ magpie plugin add D:\magpie_plugins\magpie-zcode-brage
 
 **3. 添加供应商**
 
-magpie 界面：**添加供应商 → 从插件**，选 **zcode**。模型列表只会有 `GLM-5.3-Flash`。
+magpie 界面：**添加供应商 → 从插件**，选 **zcode**。模型列表有 `GLM-5.4` 与 `GLM-5.3-Flash`。
 
 ## 添加凭据
 

@@ -254,10 +254,11 @@ test("mapUpstreamError 错误码表", () => {
 
 test("resolveModelId：剥前缀 / 大小写 / 未知拒绝 / Start Plan 白名单", () => {
   assert.equal(resolveModelId("zcode/glm-5.3-flash").id, "GLM-5.3-Flash");
-  // 默认目录 = Start Plan 白名单（仅 GLM-5.3-Flash），GLM-5.3 下发即零内容灭号 → 拒绝。
+  assert.equal(resolveModelId("zcode/glm-5.4").id, "GLM-5.4");
+  // 默认目录 = Start Plan 白名单（GLM-5.4 + GLM-5.3-Flash）；GLM-5.3 不在新 plan 内 → 拒绝。
   assert.equal(resolveModelId("GLM-5.3").ok, false);
   assert.equal(resolveModelId("GLM-5.3", ZCODE_FALLBACK_MODELS).id, "GLM-5.3");
-  assert.equal(ZCODE_STARTPLAN_MODELS.map((m) => m.id).join(","), "GLM-5.3-Flash");
+  assert.equal(ZCODE_STARTPLAN_MODELS.map((m) => m.id).join(","), "GLM-5.4,GLM-5.3-Flash");
   assert.equal(resolveModelId("gpt-4o").ok, false);
   assert.equal(resolveModelId("").ok, false);
 });
@@ -287,6 +288,7 @@ function makeWire(upstreamImpl) {
     deviceMid: CRED.device_mid,
     appVersion: "4.0.0",
     modelCatalog: [
+      { id: "GLM-5.4", name: "GLM-5.4", contextWindow: 1000000, maxTokens: 128000, supportsImage: true },
       { id: "GLM-5.3-Flash", name: "GLM-5.3-Flash", contextWindow: 1000000, maxTokens: 128000, supportsImage: true },
     ],
     logger: () => {},

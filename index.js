@@ -1,5 +1,5 @@
-// magpie-zcode-brage — 把 ZCode Start Plan（zcode.z.ai，GLM-5.3-Flash
-// 免费额度；Start Plan 白名单仅此一档）接入 magpie 网关的 OpenCode provider 插件。
+// magpie-zcode-brage — 把 ZCode Start Plan（zcode.z.ai，GLM-5.4 / GLM-5.3-Flash
+// 免费额度；Start Plan 白名单两档）接入 magpie 网关的 OpenCode provider 插件。
 //
 // 导出 async (input, options) => ({ config, auth })。
 // provider id: zcode；每条 sign-in = 一个账号凭据（裸 zcode_jwt 或 JSON 凭据）。

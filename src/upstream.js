@@ -181,6 +181,13 @@ export function nextUtc8DayStartMs(now = new Date()) {
 /** 完整模型表（协议记录；数值抄自实测 client/configs）。 */
 export const ZCODE_FALLBACK_MODELS = Object.freeze([
   Object.freeze({
+    id: 'GLM-5.4',
+    name: 'GLM-5.4',
+    contextWindow: 1_000_000,
+    maxTokens: 128_000,
+    supportsImage: true,
+  }),
+  Object.freeze({
     id: 'GLM-5.3-Flash',
     name: 'GLM-5.3-Flash',
     contextWindow: 1_000_000,
@@ -196,9 +203,16 @@ export const ZCODE_FALLBACK_MODELS = Object.freeze([
   }),
 ])
 
-/** Start Plan 实际白名单：官方 Start Plan 只有 GLM-5.3-Flash 可用，GLM-5.3 下发即零内容灭号，不对外暴露。 */
+/**
+ * Start Plan（周末 Build）白名单。2026-12-04 起 entitlement 为
+ * `ent-zcode-v3-start-plan-1204-1`（showName GLM-5.4，1 亿 token/自然日），
+ * GLM-5.4 与 GLM-5.3-Flash 同属本 plan 免费额度；GLM-5.3 不在新 plan 内
+ * （下发即零内容软惩罚 → 拒绝，防灭号）。
+ */
 export const ZCODE_STARTPLAN_MODELS = Object.freeze(
-  ZCODE_FALLBACK_MODELS.filter((m) => m.id === 'GLM-5.3-Flash'),
+  ZCODE_FALLBACK_MODELS.filter(
+    (m) => m.id === 'GLM-5.4' || m.id === 'GLM-5.3-Flash',
+  ),
 )
 
 /** 模型 id 归一（剥 magpie 的 provider 前缀 + 大小写不敏感匹配目录）。默认目录 = Start Plan 白名单。 */
